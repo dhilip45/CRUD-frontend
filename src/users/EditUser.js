@@ -1,87 +1,110 @@
-import axios from "axios";
 import React, { useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import API from "../api";
 
 export default function EditUser() {
-  let navigate = useNavigate();
-
+  const navigate = useNavigate();
   const { id } = useParams();
+
   const [user, setUser] = React.useState({
     name: "",
     username: "",
     email: "",
   });
+
   const { name, username, email } = user;
+
   const onInputChange = (e) => {
     setUser({ ...user, [e.target.name]: e.target.value });
   };
 
-  const onSubmit = async (e) => {
-    e.preventDefault();
-    await axios.put(`http://localhost:8080/api/user/${id}`, user);
-    navigate("/");
+  const loadUser = async () => {
+    try {
+      const result = await API.get(`/user/${id}`);
+      setUser(result.data);
+    } catch (error) {
+      toast.error("Failed to load user!");
+    }
   };
+
   useEffect(() => {
     loadUser();
   }, []);
 
-  const loadUser = async (e) => {
-    const result = await axios.get(`http://localhost:8080/api/user/${id}`);
-    setUser(result.data);
+  const onSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      await API.put(`/user/${id}`, user);
+      toast.success("User Updated Successfully!");
+      navigate("/");
+    } catch (error) {
+      if (error.response && error.response.status === 409) {
+        toast.error("Email already exists!");
+      } else {
+        toast.error("Update failed!");
+      }
+    }
   };
 
   return (
-    <div className="container">
-      <div className="row">
-        <div className="col-md-6 offset-md-3 border rounded p-4 mt-2 shadow">
-          <h2 className="text-center m-4">Edit User</h2>
+    <div className="page-wrapper">
+      <div className="container">
+        <div className="custom-card col-md-6 mx-auto">
+          <h2 className="text-center mb-4 fw-bold text-primary">
+            Edit User
+          </h2>
 
-          <form onSubmit={(e) => onSubmit(e)}>
+          <form onSubmit={onSubmit}>
             <div className="mb-3">
-              <label htmlFor="name" className="form-label">
-                Name
-              </label>
+              <label className="form-label fw-bold">Name</label>
               <input
                 type="text"
                 className="form-control"
-                placeholder="Enter Your name"
+                placeholder="Enter Your Name"
                 name="name"
                 value={name}
-                onChange={(e) => onInputChange(e)}
+                onChange={onInputChange}
+                required
               />
             </div>
+
             <div className="mb-3">
-              <label htmlFor="username" className="form-label">
-                Username
-              </label>
+              <label className="form-label fw-bold">Username</label>
               <input
                 type="text"
                 className="form-control"
-                placeholder="Enter Your username"
+                placeholder="Enter Your Username"
                 name="username"
                 value={username}
-                onChange={(e) => onInputChange(e)}
+                onChange={onInputChange}
+                required
               />
             </div>
+
             <div className="mb-3">
-              <label htmlFor="email" className="form-label">
-                Email
-              </label>
+              <label className="form-label fw-bold">Email</label>
               <input
-                type="text"
+                type="email"
                 className="form-control"
-                placeholder="Enter Your email"
+                placeholder="Enter Your Email"
                 name="email"
                 value={email}
-                onChange={(e) => onInputChange(e)}
+                onChange={onInputChange}
+                required
               />
             </div>
-            <button type="submit" className="btn btn-outline-primary">
-              Submit
-            </button>
-            <Link className="btn btn-outline-danger mx-4" to="/">
-              Cancel
-            </Link>
+
+            <div className="text-center">
+              <button type="submit" className="btn btn-primary px-4">
+                Update
+              </button>
+
+              <Link className="btn btn-outline-danger mx-3 px-4" to="/">
+                Cancel
+              </Link>
+            </div>
           </form>
         </div>
       </div>
