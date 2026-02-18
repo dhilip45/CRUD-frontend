@@ -1,7 +1,7 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
+import API from "../api";
 
 export default function Home() {
   const [users, setUsers] = useState([]);
@@ -11,14 +11,9 @@ export default function Home() {
   const [sortField, setSortField] = useState("name");
   const [direction, setDirection] = useState("asc");
 
-  // ============================
-  // Load Users with Pagination
-  // ============================
   const loadUsers = async () => {
     try {
-      const result = await axios.get(
-        `http://localhost:8080/api/users?page=${page}&size=5`,
-      );
+      const result = await API.get(`/users?page=${page}&size=5`);
       setUsers(result.data.content);
       setTotalPages(result.data.totalPages);
     } catch (error) {
@@ -30,9 +25,6 @@ export default function Home() {
     loadUsers();
   }, [page]);
 
-  // ============================
-  // Search Users
-  // ============================
   const searchUsers = async () => {
     try {
       if (search.trim() === "") {
@@ -41,10 +33,7 @@ export default function Home() {
         return;
       }
 
-      const result = await axios.get(
-        `http://localhost:8080/api/users/search?name=${search}`,
-      );
-
+      const result = await API.get(`/users/search?name=${search}`);
       setUsers(result.data);
       setTotalPages(1);
       setPage(0);
@@ -53,15 +42,11 @@ export default function Home() {
     }
   };
 
-  // ============================
-  // Sort Users
-  // ============================
   const sortUsers = async () => {
     try {
-      const result = await axios.get(
-        `http://localhost:8080/api/users/sorted?field=${sortField}&direction=${direction}`,
+      const result = await API.get(
+        `/users/sorted?field=${sortField}&direction=${direction}`,
       );
-
       setUsers(result.data);
       setTotalPages(1);
       setPage(0);
@@ -70,13 +55,10 @@ export default function Home() {
     }
   };
 
-  // ============================
-  // Delete User
-  // ============================
   const deleteUser = async (id) => {
     if (window.confirm("Are you sure you want to delete this user?")) {
       try {
-        await axios.delete(`http://localhost:8080/api/user/${id}`);
+        await API.delete(`/user/${id}`);
         toast.success("User deleted successfully!");
         loadUsers();
       } catch (error) {
@@ -93,7 +75,6 @@ export default function Home() {
             User Management System
           </h3>
 
-          {/* 🔍 Search */}
           <div className="d-flex mb-3">
             <input
               type="text"
@@ -107,7 +88,6 @@ export default function Home() {
             </button>
           </div>
 
-          {/* 🔄 Sorting */}
           <div className="d-flex mb-3">
             <select
               className="form-select me-2"
@@ -133,7 +113,6 @@ export default function Home() {
             </button>
           </div>
 
-          {/* 📋 Table */}
           <div className="py-3">
             <table className="table table-hover border shadow-sm">
               <thead>
@@ -188,7 +167,6 @@ export default function Home() {
               </tbody>
             </table>
 
-            {/* Pagination */}
             {totalPages > 1 && (
               <div className="d-flex justify-content-center mt-3">
                 <button
